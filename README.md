@@ -5,7 +5,7 @@ Supervisor: Prof. Ts. Dr.-Ing. Lau Sian Lun.
 Continues the CP1 repository: https://github.com/desmondhew888-rgb/CP1-Dengue-Forecasting-Malaysia
 
 A controlled comparison in which only the technique varies. Naive, seasonal naive,
-SARIMA, Random Forest, XGBoost, LSTM (5 seeds) and an equal-weight ensemble forecast
+SARIMA, Random Forest, XGBoost, LSTM (5 seeds) and an equal-weight voting ensemble forecast
 weekly national dengue cases (2011–2022) 1, 4 and 8 weeks ahead, evaluated by
 leakage-free rolling-origin validation (8 folds, test years 2015–2022).
 
@@ -18,11 +18,13 @@ leakage-free rolling-origin validation (8 folds, test years 2015–2022).
 | Random Forest | 0.980 | 0.797 | **0.742** |
 | XGBoost | 1.000 | 0.801 | 0.767 |
 | LSTM (5-seed mean) | **0.946** | 0.843 | 0.823 |
-| Ensemble (RF+XGB+LSTM) | 0.947 | **0.784** | 0.744 |
+| Voting ensemble (RF+XGB+LSTM) | 0.947 | **0.784** | 0.744 |
 
-Relative MAE = model MAE ÷ naive MAE at the same horizon (below 1 beats persistence).
-RF, XGBoost and the ensemble beat persistence significantly at 4 and 8 weeks
-(Diebold–Mariano); the learners cannot be separated from each other. At 8 weeks RF
+Relative MAE = model MAE ÷ naive (persistence) MAE at the same horizon; below 1 beats the
+naive benchmark. At 1 week the best models are at most 5% better than naive. RF, XGBoost
+and the voting ensemble beat naive significantly at 4 and 8 weeks (Diebold–Mariano); the
+learners cannot be separated from each other (post hoc minimum detectable difference at
+8 weeks: about 6% of naive MAE between the tree models, 17% against the LSTM). At 8 weeks RF
 raises outbreak-week sensitivity from 0.711 to 0.868 (block-bootstrap 95% CI of the
 gain 0.045–0.304).
 
@@ -38,6 +40,7 @@ python -m pytest -q tests                             # 16 verification tests, m
 python -m src.run --data data/dengue_model_dataset.csv   # ~75 min on a 2-core CPU
 python -m src.report                                  # Chapter 4 tables and figures
 python -m src.extra                                   # supplementary post hoc analyses
+python -m src.mdd                                     # post hoc minimum detectable difference
 ```
 
 Smoke test without data: `python -m src.run --synthetic --quick`.
@@ -63,8 +66,9 @@ An independent re-run on Google Colab (PyTorch 2.11 instead of 2.14.1) reproduce
 | `src/models.py` | Baselines, SARIMA, Random Forest, XGBoost, LSTM with nested tuning |
 | `src/evaluate.py` | Metrics, alarm metrics, episode detection, Diebold–Mariano (HLN), Holm, break test |
 | `src/run.py` | Full experiment, permutation importance, ablation, target-spec test |
-| `src/report.py` | Ensemble, Chapter 4 tables, block bootstrap, figures |
+| `src/report.py` | Voting ensemble, Chapter 4 tables, block bootstrap, figures |
 | `src/extra.py` | Post hoc descriptive analyses (bias, epidemic phase, direction, threshold sensitivity) |
+| `src/mdd.py` | Post hoc minimum detectable difference for the DM comparisons (report Section 4.4.1) |
 | `tests/test_leakage.py` | Verification suite (data integrity, leakage, statistics) |
 | `results/`, `figures/` | v2 outputs; `results_v1_locked/`, `figures_v1_locked/` keep the proposal-locked v1 run |
 | `CHANGES_v2.md` | Protocol revision, committed before the v2 run |
